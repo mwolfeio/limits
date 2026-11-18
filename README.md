@@ -4,6 +4,13 @@ A menu bar item, in the style of Apple's battery menu (like [BatteryTime](https:
 [StayAwake](https://github.com/mwolfeio/stayawake)), that shows how much of your Claude Code and Codex usage limits you've used
 across all your accounts, and when each one resets.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/menu-dark.png">
+  <img src="docs/menu-light.png" width="308" alt="The Limits menu: a chart of how much of the week is free for Claude Code and Codex, then each account with its weekly and Fable bars, reset countdowns, and resets left">
+</picture>
+
+<sub>Made-up accounts. The middle account is hovered, so it shows % used instead of time to reset.</sub>
+
 - **The icon** is two small pills, Claude Code on top and Codex below. Each one fills up with how much
   of the week is used, averaged over that service's accounts. It turns yellow at 75 % used and red at 90 %.
 - **The chart** at the top shows how much of each service's weekly allowance is free across all its
@@ -63,5 +70,5 @@ Uninstall: `launchctl bootout gui/$(id -u)/local.limits; rm ~/Library/LaunchAgen
 
 ```sh
 Limits.app/Contents/MacOS/Limits --dump            # every account's limits, fetched now (never renews a sign-in)
-Limits.app/Contents/MacOS/Limits --snapshot DIR    # renders the menu (made-up accounts) and icon to PNGs
+Limits.app/Contents/MacOS/Limits --snapshot DIR    # renders the menu (made-up accounts) and icon to PNGs, as in docs/
 ```
