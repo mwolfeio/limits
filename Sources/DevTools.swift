@@ -7,7 +7,7 @@ enum Dump {
         let refs = AccountStore.refs(saved: AccountStore.load())
         let done = DispatchSemaphore(value: 0)
         Task.detached {
-            if refs.isEmpty { print("No accounts: Claude Code and Codex aren't signed in, and none were added.") }
+            if refs.isEmpty { print("No accounts: Claude Code, Codex and Cursor aren't signed in, and none were added.") }
             for ref in refs {
                 let (result, _) = await UsageFetcher.fetch(ref, canRenew: false)
                 let tag = [ref.isCurrent ? "in use on this Mac" : nil, ref.saved != nil ? "added in Limits" : nil].compactMap { $0 }
@@ -56,6 +56,11 @@ enum Snapshot {
             .init(provider: .codex, name: "matt@example.com", isCurrent: true,
                   windows: [w("Weekly", 1, resetsIn: 6.9 * day, length: week)], resets: [.init(model: nil, available: 0)],
                   credits: "18,171 credits"),
+            .init(provider: .cursor, name: "cursor@example.com", isCurrent: true,
+                  windows: [w("Total", 21, resetsIn: 28 * day, length: 30 * day),
+                            w("Auto", 19, resetsIn: 28 * day, length: 30 * day),
+                            w("API", 100, resetsIn: 28 * day, length: 30 * day),
+                            LimitWindow(name: "Grok Bot", usedPercent: 0, resetsAt: nil, length: week)]),
         ]
 
         // A made-up past week that ends at the numbers above: steady use through each window.

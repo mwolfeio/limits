@@ -144,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let problem = problems[ref.id]
         return .init(provider: ref.provider, name: snapshot?.email ?? ref.email ?? "\(ref.provider.title) account",
                      isCurrent: ref.isCurrent, windows: snapshot?.windows ?? [], resets: snapshot?.resets ?? [],
-                     credits: snapshot?.credits, note: problem?.description ?? (snapshot == nil ? "Checking…" : nil),
+                     credits: snapshot?.credits, note: problem?.description ?? snapshot?.note ?? (snapshot == nil ? "Checking…" : nil),
                      noteIsProblem: problem != nil)
     }
 
@@ -210,6 +210,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func addAccount(_ sender: NSMenuItem) {
         guard signingIn == nil, let raw = sender.representedObject as? String, let provider = Provider(rawValue: raw) else { return }
+        if provider == .cursor {
+            NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications/Cursor.app"))
+            show("Connect Cursor / Grok", "Sign in to Cursor on this Mac. Limits automatically reads that account and its Grok Bot allowance. Open this menu again to refresh.")
+            refresh(force: true)
+            return
+        }
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = "Add a \(provider.title) Account"

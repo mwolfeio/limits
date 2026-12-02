@@ -172,7 +172,7 @@ final class AccountRowView: MenuRowView {
             let baseline = y + MenuStyle.accountLineBaseline
             drawText(window.name, font: MenuStyle.captionFont, color: MenuStyle.secondaryText, x: left, baseline: baseline,
                      maxWidth: MenuStyle.accountLabelWidth)
-            let value = hovering ? Format.percent(window.usedPercent) : Format.countdown(window.resetsAt, now: now)
+            let value = hovering || window.resetsAt == nil ? Format.percent(window.usedPercent) : Format.countdown(window.resetsAt, now: now)
             drawTextRight(value, font: MenuStyle.captionFont, color: MenuStyle.secondaryText, right: right, baseline: baseline)
             drawBar(window.usedPercent, y: baseline - 3.5 - MenuStyle.accountBarHeight / 2, from: barFrom, to: barTo)
             y += MenuStyle.accountWindowHeight
@@ -260,6 +260,8 @@ enum MenuBarGlyph {
     /// `levels`: percent used per service, in menu order; nil = no data yet for that service.
     static func image(_ levels: [Double?]) -> NSImage {
         let bars = levels.isEmpty ? [nil] : levels
+        let gap: CGFloat = bars.count > 2 ? 2 : Self.gap
+        let barHeight = min(Self.barHeight, (canvas.height - CGFloat(bars.count - 1) * gap) / CGFloat(bars.count))
         let colored = bars.contains { ($0 ?? 0) >= Limits.yellowUsed }
         let image = NSImage(size: canvas, flipped: true) { _ in
             let dark = MenuStyle.isDark(NSAppearance.currentDrawing())
