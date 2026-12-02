@@ -145,6 +145,9 @@ enum UsageFetcher {
             switch ref.provider {
             case .claude: return try await claude(ref, canRenew: canRenew)
             case .codex: return (.success(try await codex(ref, canRenew: canRenew)), nil)
+            case .cursor:
+                guard let auth = ref.cliCursor else { throw UsageError.signedOut("Sign in to Cursor on this Mac.") }
+                return (.success(try await CursorAPI.usage(auth)), nil)
             }
         } catch let e as UsageError {
             return (.failure(e), nil)
@@ -232,8 +235,9 @@ enum HTTP {
         return try await send(req)
     }
 
-    static func postJSON(_ url: URL, body: Data, contentType: String) async throws -> [String: Any] {
+    static func postJSON(_ url: URL, body: Data, contentType: String, headers: [String: String] = [:]) async throws -> [String: Any] {
         var req = URLRequest(url: url)
+        for (k, v) in headers { req.setValue(v, forHTTPHeaderField: k) }
         req.httpMethod = "POST"
         req.httpBody = body
         req.setValue(contentType, forHTTPHeaderField: "Content-Type")

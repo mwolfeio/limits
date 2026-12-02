@@ -41,7 +41,7 @@ enum MenuStyle {
     static let accountWindowHeight: CGFloat = 17   // one limit line
     static let accountLineBaseline: CGFloat = 12   // within a limit line
     static let accountBarHeight: CGFloat = 4
-    static let accountLabelWidth: CGFloat = 42     // "Weekly", "Fable", "5-Hour"
+    static let accountLabelWidth: CGFloat = 56     // "Weekly", "Fable", "5-Hour"
     static let accountValueWidth: CGFloat = 42     // "5d 10h", or "100%" while hovering
     static let resetPillsMinimum = 3
     static let resetPillGap: CGFloat = 3
@@ -93,7 +93,7 @@ enum MenuStyle {
     /// each with its own dark-mode step. Claude Code takes the orange, Codex the blue.
     static let claudeSeries = dynamic(dark: hex(0xD95926), light: hex(0xEB6834))
     static let codexSeries = dynamic(dark: hex(0x3987E5), light: hex(0x2A78D6))
-    static func seriesColor(_ p: Provider) -> NSColor { p == .claude ? claudeSeries : codexSeries }
+    static func seriesColor(_ p: Provider) -> NSColor { p == .cursor ? .systemGreen : p == .claude ? claudeSeries : codexSeries }
     static let chartFuture = dynamic(dark: NSColor(white: 1, alpha: 0.035), light: NSColor(white: 0, alpha: 0.03))
     static let chartNow = dynamic(dark: NSColor(white: 1, alpha: 0.35), light: NSColor(white: 0, alpha: 0.3))
 

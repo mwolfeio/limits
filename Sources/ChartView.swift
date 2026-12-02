@@ -4,7 +4,11 @@ import AppKit
 /// its accounts, over the past week (solid) and the next (dashed). The future assumes no more use,
 /// so it steps up wherever an account's limit resets. Hover to read the values at any moment.
 final class ChartView: MenuRowView {
-    var data: ChartData? { didSet { needsDisplay = true } }
+    var data: ChartData? { didSet {
+        setFrameSize(NSSize(width: frame.width, height: MenuStyle.chartHeight + legendExtra))
+        needsDisplay = true
+    } }
+    private var legendExtra: CGFloat { (data?.series.count ?? 0) > 2 ? 20 : 0 }
     private var hoverIndex: Int? { didSet { if hoverIndex != oldValue { needsDisplay = true } } }
 
     init() {
@@ -14,7 +18,7 @@ final class ChartView: MenuRowView {
     }
 
     private var plot: NSRect {
-        NSRect(x: MenuStyle.inset, y: MenuStyle.chartPlotTop,
+        NSRect(x: MenuStyle.inset, y: MenuStyle.chartPlotTop + legendExtra,
                width: bounds.width - 2 * MenuStyle.inset - MenuStyle.chartAxisWidth, height: MenuStyle.chartPlotHeight)
     }
 
@@ -90,11 +94,12 @@ final class ChartView: MenuRowView {
     /// "● Claude Code 35%   ● Codex 99%", right-aligned on the title row.
     private func drawLegend(_ data: ChartData, at index: Int) {
         let font = MenuStyle.captionFont
-        let baseline = MenuStyle.smallRowBaseline
+        var baseline = MenuStyle.smallRowBaseline
         var right = bounds.width - MenuStyle.inset
-        for s in data.series.reversed() {
+        for (position, s) in data.series.reversed().enumerated() {
+            if legendExtra > 0 && position == 1 { baseline += 20; right = bounds.width - MenuStyle.inset }
             let value = s.values[index].map(Format.percent) ?? "–"
-            let label = s.provider.title + " "
+            let label = s.provider.chartTitle + " "
             drawTextRight(value, font: font, color: MenuStyle.primaryText, right: right, baseline: baseline)
             right -= textWidth(value, font: font)
             drawTextRight(label, font: font, color: MenuStyle.secondaryText, right: right, baseline: baseline)

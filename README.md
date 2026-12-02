@@ -1,7 +1,7 @@
 # Limits
 
 A menu bar item, in the style of Apple's battery menu (like [BatteryTime](https://github.com/mwolfeio/batterytime) and
-[StayAwake](https://github.com/mwolfeio/stayawake)), that shows how much of your Claude Code and Codex usage limits you've used
+[StayAwake](https://github.com/mwolfeio/stayawake)), that shows how much of your Claude Code, Codex, and Cursor / Grok Bot usage limits you've used
 across all your accounts, and when each one resets.
 
 <picture>
@@ -71,4 +71,29 @@ Uninstall: `launchctl bootout gui/$(id -u)/local.limits; rm ~/Library/LaunchAgen
 ```sh
 Limits.app/Contents/MacOS/Limits --dump            # every account's limits, fetched now (never renews a sign-in)
 Limits.app/Contents/MacOS/Limits --snapshot DIR    # renders the menu (made-up accounts) and icon to PNGs, as in docs/
+```
+
+## Cursor / Grok Bot
+
+Limits automatically detects the account signed into Cursor on this Mac. It reads Cursor’s local
+`User/globalStorage/state.vscdb` database read-only and uses that session with Cursor’s dashboard.
+It never renews the session or stores a copy of its token. If the session expires, open Cursor to
+renew it. **Add Account → Connect Cursor / Grok…** opens Cursor to sign in.
+
+The account shows **Total**, **Auto**, and **API** subscription usage separately, plus **Grok Bot**
+when the account has an included allowance or an active trial. Unified plans with a current weekly
+reset show their shared **Weekly** pool instead of obsolete monthly quotas. The chart and icon
+track Total (or the shared Weekly pool), not the API subquota. Cursor history begins when Limits
+first reads it. A missing Grok reset date is left unknown; that row shows its percentage instead.
+
+Data comes from `cursor.com/api/usage-summary` and `cursor.com/api/dashboard/get-sand-usage-status`.
+These private endpoints may change. An unavailable Grok response is indicated without hiding Cursor
+usage. Modern encrypted Cursor tokens use the **Cursor Safe Storage** Keychain item; macOS may ask
+for access. No browser cookies or Grok web sessions are imported.
+
+Run the provider regression checks (no live credentials or network required):
+
+```sh
+swiftc -swift-version 5 Sources/Usage.swift Sources/Accounts.swift Sources/Fetch.swift Sources/Cursor.swift Tests/CursorTests.swift -o /tmp/limits-cursor-tests
+/tmp/limits-cursor-tests
 ```

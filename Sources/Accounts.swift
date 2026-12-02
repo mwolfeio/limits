@@ -39,6 +39,7 @@ struct AccountRef {
     var isCurrent = false
     var saved: SavedAccount?
     var cliClaude: ClaudeTokens?
+    var cliCursor: CursorAuth?
     var cliCodexHome: String?
 
     var id: String { "\(provider.rawValue):\(accountId)" }
@@ -121,9 +122,13 @@ enum AccountStore {
         if let cli = codexAuth(home: cliCodexHome) {
             merge(AccountRef(provider: .codex, accountId: cli.accountId, email: cli.email, isCurrent: true, cliCodexHome: cliCodexHome))
         }
+        if let cursor = CursorAuth.load() {
+            merge(AccountRef(provider: .cursor, accountId: cursor.accountId, email: cursor.email,
+                             isCurrent: true, cliCursor: cursor))
+        }
         // Claude Code first, then Codex; within each, the one in use first, then by email.
         func key(_ r: AccountRef) -> (Int, Int, String) {
-            (r.provider == .claude ? 0 : 1, r.isCurrent ? 0 : 1, r.email ?? "~")
+            (Provider.allCases.firstIndex(of: r.provider) ?? 0, r.isCurrent ? 0 : 1, r.email ?? "~")
         }
         return refs.sorted { key($0) < key($1) }
     }

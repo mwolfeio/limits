@@ -1,15 +1,28 @@
 import Foundation
 
 enum Provider: String, Codable, CaseIterable {
-    case claude, codex
+    case claude, codex, cursor
 
-    var title: String { self == .claude ? "Claude Code" : "Codex" }
-    var addTitle: String { self == .claude ? "Add a Claude Account…" : "Add a Codex or OpenAI Account…" }
-    /// Badge glyph. Generic SF Symbols, not the companies' logos.
-    var symbol: String { self == .claude ? "sparkle" : "chevron.left.forwardslash.chevron.right" }
-    /// Where clicking an account row goes: the provider's own usage page.
+    var title: String {
+        switch self { case .claude: return "Claude Code"; case .codex: return "Codex"; case .cursor: return "Cursor / Grok" }
+    }
+    var chartTitle: String { self == .cursor ? "Cursor" : title }
+    var addTitle: String {
+        switch self {
+        case .claude: return "Add a Claude Account…"
+        case .codex: return "Add a Codex or OpenAI Account…"
+        case .cursor: return "Connect Cursor / Grok…"
+        }
+    }
+    var symbol: String {
+        switch self { case .claude: return "sparkle"; case .codex: return "chevron.left.forwardslash.chevron.right"; case .cursor: return "cursorarrow" }
+    }
     var usagePage: URL {
-        URL(string: self == .claude ? "https://claude.ai/settings/usage" : "https://chatgpt.com/codex/settings/usage")!
+        switch self {
+        case .claude: return URL(string: "https://claude.ai/settings/usage")!
+        case .codex: return URL(string: "https://chatgpt.com/codex/settings/usage")!
+        case .cursor: return URL(string: "https://cursor.com/dashboard?tab=usage")!
+        }
     }
 }
 
@@ -44,10 +57,11 @@ struct UsageSnapshot {
     var plan: String?
     var windows: [LimitWindow]
     var resets: [ResetCount] = []
+    var note: String?
     var credits: String?             // Codex: "18,171 credits"
 
     /// The all-models weekly limit (or the longest one there is): the chart, totals and the icon use it.
-    var weekly: LimitWindow? { windows.first { $0.name == "Weekly" } ?? windows.max { $0.length < $1.length } }
+    var weekly: LimitWindow? { windows.first { $0.name == "Weekly" } ?? windows.first { $0.name == "Total" } ?? windows.max { $0.length < $1.length } }
 }
 
 enum UsageError: Error, CustomStringConvertible {
